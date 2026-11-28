@@ -125,11 +125,16 @@ export function coursePlan<T extends CourseActivity>(
     : Math.max(1, ...categories.map((category) => category.module.level));
   // Le premier prérequis non acquis fixe la compétence, même après une tentative libre.
   const focus = pending.find((category) => category.module.level === level);
+  const levels = new Map(categories.map(({ module }) => [module.id, module.level]));
+  const onPath = due.find(({ exercise }) => (levels.get(exercise.module) ?? Infinity) <= level);
+  const ahead = due.filter(({ exercise }) => (levels.get(exercise.module) ?? Infinity) > level);
   return {
     level,
     due: due.length,
-    review: due[0]?.exercise,
-    next: due[0]?.exercise ?? focus?.next,
+    review: onPath?.exercise,
+    advancedReview: ahead[0]?.exercise,
+    advancedDue: ahead.length,
+    next: onPath?.exercise ?? focus?.next,
     focus: focus && {
       module: focus.module.id,
       exact: focus.stats.exact,

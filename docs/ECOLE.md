@@ -58,7 +58,7 @@ Le catalogue est chargé à la demande depuis le carnet ou l’école ; il reste
 
 ## Chemin débutant : une compétence à la fois
 
-**Décision.** Le bouton principal « Apprendre le go » ouvre l'école directement. « Mon parcours » propose une seule séance et indique l'étape, la compétence, sa règle et le nombre de réussites sans aide nécessaires pour avancer. Les révisions dues restent prioritaires. En l'absence de rappel dû, les nouveaux exercices suivent la première compétence non acquise de l'étape, au lieu de changer de thème après chaque réussite. Les seuils, résultats, évaluations et sauvegardes existants ne changent pas.
+**Décision.** Le bouton principal « Apprendre le go » ouvre l'école directement. « Mon parcours » propose une seule séance et indique l'étape, la compétence, sa règle et le nombre de réussites sans aide nécessaires pour avancer. Les révisions dues du niveau actuel ou d’un niveau déjà traversé restent prioritaires. Les rappels des chapitres explorés en avance ont une action distincte et ne détournent pas le parcours. En l'absence de rappel dû sur le parcours, les nouveaux exercices suivent la première compétence non acquise de l'étape, au lieu de changer de thème après chaque réussite. Les seuils, résultats, évaluations et sauvegardes existants ne changent pas.
 
 **Navigation.** Les neuf étapes se consultent sur demande ; le programme exhaustif, les ateliers (ouvertures historiques, partie complète, décompte) et la sauvegarde restent accessibles dans des vues distinctes. Les micro-leçons de kifu gardent leur recommandation dans le carnet, sans redondance sur l'accueil du cursus.
 

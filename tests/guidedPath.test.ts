@@ -68,6 +68,17 @@ describe('parcours guidé fondé sur les acquis', () => {
       next: { id: 'c1' },
     });
   });
+  it('isole un rappel d’un niveau avancé sans modifier la prochaine séance guidée', () => {
+    const progress = markSchoolFailure(emptySchoolProgress(), 'n1', day);
+    expect(coursePlan(exercises, progress, day, modules)).toMatchObject({
+      level: 1,
+      next: { id: 'l1' },
+      advancedReview: { id: 'n1' },
+      advancedDue: 1,
+      due: 1,
+      review: undefined,
+    });
+  });
   it('une révision échouée fait revenir à la compétence fragile avant de monter en difficulté', () => {
     const solved = recordSchool(
       recordSchool(emptySchoolProgress(), 'l1', 'exact', day),

@@ -655,6 +655,18 @@ export function School() {
                   travaillés
                 </p>
               </section>
+              {plan.advancedReview && (
+                <section className="school-welcome" aria-labelledby="advanced-review-title">
+                  <h2 id="advanced-review-title">Révisions hors parcours</h2>
+                  <p>
+                    {plan.advancedDue} à reprendre dans les chapitres explorés en avance. Elles ne
+                    changent pas votre séance guidée.
+                  </p>
+                  <button type="button" className="chip" onClick={() => open(plan.advancedReview!)}>
+                    Reprendre une révision hors parcours
+                  </button>
+                </section>
+              )}
               <details className="school-welcome school-roadmap">
                 <summary>Voir les 9 étapes du parcours</summary>
                 <ol>
