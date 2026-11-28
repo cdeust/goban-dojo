@@ -55,3 +55,11 @@ Le catalogue est chargé à la demande depuis le carnet ou l’école ; il reste
 - Une liberté est un point vide qui touche une pierre de la chaîne par une ligne du goban. Une diagonale ne relie pas les pierres. Un point vide partagé par deux pierres de la chaîne se compte une seule fois.
 - Pour dénombrer une zone vide, on inclut le point marqué, puis on suit les lignes de point vide en point vide. Le bord du goban limite la zone sans lui donner de couleur.
 - La bordure visible est une observation sur la position affichée. Elle ne suffit pas à déterminer le territoire en fin de partie. Les corrections donnent les coordonnées des points comptés pour que le joueur puisse les retrouver sur le goban. Les positions et le barème ne changent pas.
+
+## Chemin débutant : une compétence à la fois
+
+**Décision.** Le bouton principal « Apprendre le go » ouvre l'école directement. « Mon parcours » propose une seule séance et indique l'étape, la compétence, sa règle et le nombre de réussites sans aide nécessaires pour avancer. Les révisions dues restent prioritaires. En l'absence de rappel dû, les nouveaux exercices suivent la première compétence non acquise de l'étape, au lieu de changer de thème après chaque réussite. Les seuils, résultats, évaluations et sauvegardes existants ne changent pas.
+
+**Navigation.** Les neuf étapes se consultent sur demande ; le programme exhaustif, les ateliers (ouvertures historiques, partie complète, décompte) et la sauvegarde restent accessibles dans des vues distinctes. Les micro-leçons de kifu gardent leur recommandation dans le carnet, sans redondance sur l'accueil du cursus.
+
+**Critères vérifiables.** Deux actions depuis l'accueil après le choix de session, contre trois par le carnet, pour atteindre le premier exercice. Un seul bouton principal sur l'accueil de l'école. Aucune carte d'atelier ou du catalogue à l'écran par défaut. Sur mobile, la première réussite augmente le compteur et l'exercice suivant travaille la même compétence jusqu'au seuil.

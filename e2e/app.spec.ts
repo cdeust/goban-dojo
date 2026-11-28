@@ -1312,12 +1312,12 @@ test('parcours individualisé visiteur : compétences dans la session, oubli apr
   await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
-  const curriculum = page.getByRole('region', { name: 'Parcours personnalisé' });
+  const curriculum = page.getByRole('region', { name: 'Répertoire de micro-leçons de kifu' });
   await expect(curriculum).toContainText('0 / 4 exercices');
   await expect(curriculum).toContainText('Niveau 1');
   await expect(curriculum).toContainText('Niveau 2');
   await expect(curriculum).toContainText('À travailler maintenant : La dernière liberté');
-  await curriculum.getByRole('button', { name: 'Ouvrir l’exercice recommandé' }).click();
+  await curriculum.getByRole('button', { name: 'Commencer la leçon' }).click();
   const first = page.getByRole('region', { name: 'La dernière liberté' });
   await first.getByText('Saisir une coordonnée', { exact: true }).click();
   const answer = first.getByLabel('Intersection (par ex. D4)');
@@ -1333,7 +1333,7 @@ test('parcours individualisé visiteur : compétences dans la session, oubli apr
   await expect(curriculum).toContainText('Libertés et capture · 1 / 2');
   await expect(curriculum).toContainText('Connexion et sauvetage · 0 / 2');
   await expect(curriculum).toContainText('À travailler maintenant : Relier pour sauver');
-  await curriculum.getByRole('button', { name: 'Ouvrir l’exercice recommandé' }).click();
+  await curriculum.getByRole('button', { name: 'Commencer la leçon' }).click();
   await expect(page.getByRole('region', { name: 'Relier pour sauver' })).toContainText(
     'Q14 et Q15',
   );
@@ -1361,7 +1361,6 @@ test.describe('école de go sur mobile', () => {
     await page.getByRole('button', { name: 'Entrer au dojo' }).click();
     await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
     await expect(page.getByRole('heading', { name: 'École de go', exact: true })).toBeVisible();
-    await expect(page.getByText(/972 exercices tirés de 172 parties/)).toBeVisible();
     await page.getByRole('button', { name: 'Commencer ma séance' }).click();
     await expect(
       page.getByRole('heading', {
@@ -1390,6 +1389,7 @@ test.describe('école de go sur mobile', () => {
     await expect(page.locator('.school-solution-point')).toHaveCount(4);
     await page.getByRole('button', { name: '← Programme' }).click();
     await expect(page.getByText('1 / 972', { exact: false }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Programme complet' }).click();
     await page
       .getByRole('button', { name: 'Travailler : Lire une capture en trois coups' })
       .click();
@@ -1408,6 +1408,7 @@ test.describe('école de go sur mobile', () => {
     await expect(grid.getByRole('button', { name: /H6, noir, coup 155/ })).toBeVisible();
     await page.getByRole('button', { name: '← Programme' }).click();
     await expect(page.getByText('2 / 972', { exact: false }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Sauvegarde', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Exporter la progression' })).toBeDisabled();
     await expect(page.getByLabel('Restaurer une sauvegarde de l’école')).toBeDisabled();
     await page.reload();
@@ -1426,6 +1427,7 @@ test.describe('cursus avancé et application', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Entrer au dojo' }).click();
     await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+    await page.getByRole('button', { name: 'Programme complet' }).click();
     await expect(page.getByText(/972 exercices tirés de 172 parties/)).toBeVisible();
     await page.getByRole('button', { name: 'Travailler : Reconnaître deux yeux' }).click();
     await page.getByRole('button', { name: 'Non démontré' }).tap();
@@ -1467,6 +1469,7 @@ test.describe('cursus avancé et application', () => {
     await page.getByRole('button', { name: '1', exact: true }).tap();
     await expect(page.getByRole('status')).toContainText('Réussi sans aide');
     await page.getByRole('button', { name: '← Programme' }).click();
+    await page.getByRole('button', { name: 'Ateliers libres' }).click();
     await page.getByRole('button', { name: 'Atelier de comptage japonais' }).click();
     await page.getByRole('button', { name: 'Calculer sous ces hypothèses' }).click();
     await expect(page.getByRole('alert')).toContainText('Indiquez un komi');
@@ -1475,6 +1478,7 @@ test.describe('cursus avancé et application', () => {
     await page.getByRole('button', { name: 'Calculer sous ces hypothèses' }).click();
     await expect(page.getByRole('status')).toContainText('Décompte conditionnel');
     await page.getByRole('button', { name: '← Programme' }).click();
+    await page.getByRole('button', { name: 'Mon parcours' }).click();
     await expect(page.getByText('5 / 972', { exact: false }).first()).toBeVisible();
     expect(w.problems).toEqual([]);
     expect(w.foreign).toEqual([]);
@@ -1488,6 +1492,7 @@ test.describe('cursus avancé et application', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Entrer au dojo' }).click();
     await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+    await page.getByRole('button', { name: 'Ateliers libres' }).click();
     await page.getByRole('button', { name: 'Jouer une partie complète' }).click();
     const training = page.getByRole('region', { name: 'Partie d’entraînement' });
     await training.getByLabel(/Budget de recherche de la prochaine partie/).selectOption('8');
@@ -1567,6 +1572,7 @@ test('la correction d’une zone vide montre les points comptés, sans les décl
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   await page
     .getByRole('button', { name: 'Travailler : Compter les points d’une zone vide' })
     .click();
@@ -1588,6 +1594,7 @@ test('les libertés partagées sont proposées dès le deuxième exercice et ré
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   const chapter = page.getByRole('button', { name: 'Travailler : Compter les libertés' });
   await chapter.click();
   await page.getByRole('button', { name: '4', exact: true }).click();
@@ -1615,6 +1622,7 @@ test('tsumego long : le dernier problème exige treize décisions avant de créd
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   await page.getByText('Choisir un problème de lecture longue', { exact: true }).click();
   await page.getByRole('button', { name: 'Problème 40 · 25 demi-coups' }).click();
   await expect(page.getByRole('heading', { name: /25 demi-coups/ })).toBeVisible();
@@ -1660,6 +1668,7 @@ test('tsumego de vie : deux décisions certifiées et deux yeux révélés seule
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   await page.getByRole('button', { name: 'Travailler : Tsumego : vivre en deux coups' }).click();
   await expect(page.getByRole('heading', { name: /Formez deux yeux sûrs/ })).toBeVisible();
   const coordinate = page.getByLabel('Jouez sur le goban ou saisissez une coordonnée');
@@ -1688,6 +1697,7 @@ test('yose : choisir entre trois secteurs réels et comparer les estimations Kat
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   await page.getByRole('button', { name: 'Travailler : Choisir le prochain coup de yose' }).click();
   await expect(
     page.getByRole('heading', { name: /Quel secteur de yose traiter en premier/ }),

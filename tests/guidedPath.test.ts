@@ -55,6 +55,19 @@ describe('parcours guidé fondé sur les acquis', () => {
       review: { id: 'c1' },
     });
   });
+  it('garde la même compétence jusqu’au seuil, puis déroule les prérequis dans l’ordre', () => {
+    const longer = [...exercises, { id: 'l3', module: 'liberties' }];
+    const first = recordSchool(emptySchoolProgress(), 'l1', 'exact', day);
+    expect(coursePlan(longer, first, day, modules)).toMatchObject({
+      focus: { module: 'liberties', exact: 1, threshold: 2 },
+      next: { id: 'l2' },
+    });
+    const second = recordSchool(first, 'l2', 'exact', day);
+    expect(coursePlan(longer, second, day, modules)).toMatchObject({
+      focus: { module: 'capture', exact: 0, threshold: 1 },
+      next: { id: 'c1' },
+    });
+  });
   it('une révision échouée fait revenir à la compétence fragile avant de monter en difficulté', () => {
     const solved = recordSchool(
       recordSchool(emptySchoolProgress(), 'l1', 'exact', day),

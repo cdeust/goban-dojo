@@ -123,22 +123,19 @@ export function coursePlan<T extends CourseActivity>(
   const level = pending.length
     ? Math.min(...pending.map((category) => category.module.level))
     : Math.max(1, ...categories.map((category) => category.module.level));
-  const candidates = pending.length
-    ? pending.filter((category) => category.module.level === level)
-    : categories;
-  const ranked = candidates
-    .filter((category) => category.next)
-    .sort(
-      (a, b) =>
-        a.module.level - b.module.level ||
-        a.stats.exact - b.stats.exact ||
-        b.stats.attempted - b.stats.firstTry - (a.stats.attempted - a.stats.firstTry),
-    );
+  // Le premier prérequis non acquis fixe la compétence, même après une tentative libre.
+  const focus = pending.find((category) => category.module.level === level);
   return {
     level,
     due: due.length,
     review: due[0]?.exercise,
-    next: due[0]?.exercise ?? ranked[0]?.next,
+    next: due[0]?.exercise ?? focus?.next,
+    focus: focus && {
+      module: focus.module.id,
+      exact: focus.stats.exact,
+      threshold: focus.threshold,
+    },
+    complete: categories.length > 0 && !focus,
   };
 }
 

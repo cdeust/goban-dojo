@@ -109,6 +109,7 @@ test('une progression réelle est retrouvée sur un autre navigateur, mais pas s
     await guided.getByRole('button', { name: 'Reprendre mon épreuve' }).click();
     await expect(two.getByRole('region', { name: 'Question 2', exact: true })).toBeVisible();
     await two.getByRole('button', { name: '← Programme' }).click();
+    await two.getByRole('button', { name: 'Sauvegarde', exact: true }).click();
     const download = two.waitForEvent('download');
     await two.getByRole('button', { name: 'Exporter la progression' }).click();
     const backup = await (await download).path();
@@ -121,6 +122,7 @@ test('une progression réelle est retrouvée sur un autre navigateur, mais pas s
     await expect(two.getByRole('status')).toContainText('Votre progression n’a pas changé');
     await two.getByLabel('Restaurer une sauvegarde de l’école').setInputFiles(backup);
     await two.getByRole('button', { name: 'Remplacer la progression' }).click();
+    await two.getByRole('button', { name: 'Mon parcours' }).click();
     await expect(two.getByText('1 / 972', { exact: false }).first()).toBeVisible();
     await expect(two.getByText('Progression synchronisée')).toBeVisible();
     await two.goto('/?partie=s126&coup=126');
@@ -143,6 +145,7 @@ test('une progression réelle est retrouvée sur un autre navigateur, mais pas s
     await three.getByRole('button', { name: 'Entrer au dojo' }).click();
     await three.getByRole('button', { name: 'Entrer dans l’école' }).click();
     await expect(three.getByText('0 / 972', { exact: false }).first()).toBeVisible();
+    await three.getByRole('button', { name: 'Sauvegarde', exact: true }).click();
     await expect(three.getByRole('button', { name: 'Exporter la progression' })).toBeDisabled();
     for (const page of [one, two, three]) checkGateway(page);
   } finally {
@@ -165,6 +168,7 @@ test('une partie contre Leela et son kifu sont repris par le même compte après
     const one = await first.newPage();
     await one.emulateMedia({ reducedMotion: 'reduce' });
     await signIn(one, email);
+    await one.getByRole('button', { name: 'Ateliers libres' }).click();
     await one.getByRole('button', { name: 'Jouer une partie complète' }).click();
     const training = one.getByRole('region', { name: 'Partie d’entraînement' });
     await training.getByLabel(/Budget de recherche de la prochaine partie/).selectOption('8');
@@ -180,6 +184,7 @@ test('une partie contre Leela et son kifu sont repris par le même compte après
     const two = await next.newPage();
     await two.emulateMedia({ reducedMotion: 'reduce' });
     await signIn(two, email);
+    await two.getByRole('button', { name: 'Ateliers libres' }).click();
     await two.getByRole('button', { name: 'Jouer une partie complète' }).click();
     const resumed = two.getByRole('region', { name: 'Partie d’entraînement' });
     await expect(resumed.getByRole('status')).toContainText('2 coups');
@@ -198,6 +203,7 @@ test('une partie contre Leela et son kifu sont repris par le même compte après
     const three = await fresh.newPage();
     await three.emulateMedia({ reducedMotion: 'reduce' });
     await signIn(three, email);
+    await three.getByRole('button', { name: 'Ateliers libres' }).click();
     await three.getByRole('button', { name: 'Jouer une partie complète' }).click();
     await expect(three.getByRole('region', { name: 'Partie d’entraînement' })).toContainText(
       'Blanc gagnant par abandon',
