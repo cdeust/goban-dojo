@@ -2992,3 +2992,31 @@ progress {
 .school-problem-list li span {
   font-size: 0.8rem;
 }
+
+.school-study-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.school-study-nav [aria-current='page'] {
+  border-color: var(--kaya);
+  color: var(--kaya);
+}
+
+.school-next-session {
+  border-color: var(--kaya);
+}
+
+.school-next-session progress {
+  max-width: 28rem;
+}
+
+.school-roadmap summary {
+  cursor: pointer;
+}
+
+.school-roadmap [aria-current='step'] {
+  font-weight: 600;
+  color: var(--kaya);
+}

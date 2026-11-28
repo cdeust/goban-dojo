@@ -36,8 +36,8 @@ export function Intro() {
             Goban Dojo
           </motion.h1>
           <motion.p className="intro__lede" variants={rise}>
-            Apprenez un geste de go, testez vos coups contre Leela Zero et retrouvez les positions à
-            réviser dans votre carnet. Les parties de Shūsaku et vos propres kifus restent à portée.
+            Apprenez le go étape par étape, des premières libertés aux décisions de fin de partie.
+            Les parties de Shūsaku et vos propres kifus restent à portée.
           </motion.p>
           <motion.div variants={rise}>
             <button
@@ -47,13 +47,25 @@ export function Intro() {
               onClick={() => {
                 unlockAudio();
                 enter();
+                useStore.getState().setSchoolOpen(true);
               }}
             >
               {status === 'ready'
-                ? 'Entrer au dojo'
+                ? 'Apprendre le go'
                 : status === 'error'
                   ? 'Indisponible'
                   : 'Préparation du goban…'}
+            </button>
+            <button
+              type="button"
+              className="chip intro__import"
+              disabled={status !== 'ready'}
+              onClick={() => {
+                unlockAudio();
+                enter();
+              }}
+            >
+              Entrer au dojo
             </button>
             <button
               type="button"

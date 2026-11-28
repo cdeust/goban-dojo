@@ -74,56 +74,24 @@ export function PracticePanel() {
           <GuidedPath games={dataset.games} practice={practice} today={today} />
         </Suspense>
       )}
-      <section className="practice__card practice__school">
-        <p className="chapter__index">École de go · 9 niveaux</p>
-        <h3>Apprendre, pratiquer, progresser</h3>
-        <p>
-          Des fondations au yose : vie et mort, tesuji, stratégie et parties contre Leela Zero, à
-          partir de vrais kifus.{' '}
-          {progressSession().status === 'visitor'
-            ? 'Progression pendant cette session'
-            : 'Progression sauvegardée'}{' '}
-          et révisions adaptées.
-        </p>
-        <button
-          type="button"
-          className="chip chip--accent"
-          onClick={() => useStore.getState().setSchoolOpen(true)}
-        >
-          Entrer dans l’école
-        </button>
-      </section>
-      {recommended && (
-        <section className="practice__card">
-          <p className="chapter__index">Leçon guidée · {LESSON_THEMES[recommended.theme]}</p>
-          <h3>{recommended.title}</h3>
-          <p>
-            La règle d’abord, les suites du moteur ensuite. Une position choisie selon votre carnet.
-          </p>
-          <button
-            type="button"
-            className="chip chip--accent"
-            onClick={() => startLesson(recommended.id)}
-          >
-            Commencer la leçon
-          </button>
-        </section>
-      )}
+      <button
+        type="button"
+        className="chip"
+        onClick={() => useStore.getState().setSchoolOpen(true)}
+      >
+        Entrer dans l’école
+      </button>
 
       <section className="practice__card" aria-labelledby="curriculum-title">
-        <h3 id="curriculum-title">Parcours personnalisé</h3>
+        <h3 id="curriculum-title">Répertoire de micro-leçons de kifu</h3>
         <p>
           {learned} / {LESSONS.length} exercices réussis sans indice au dernier rappel enregistré.
         </p>
         {recommended && (
           <div>
             <p>À travailler maintenant : {recommended.title}</p>
-            <button
-              className="chip chip--accent"
-              type="button"
-              onClick={() => startLesson(recommended.id)}
-            >
-              Ouvrir l’exercice recommandé
+            <button className="chip" type="button" onClick={() => startLesson(recommended.id)}>
+              Commencer la leçon
             </button>
           </div>
         )}

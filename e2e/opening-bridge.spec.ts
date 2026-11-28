@@ -18,6 +18,7 @@ test('l’ouverture se travaille dès le niveau 2 et la suite historique se rejo
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await page.getByRole('button', { name: `Travailler : ${title}`, exact: true }).click();
   await expect(page.getByText(`Niveau 2 · ${title}`, { exact: true })).toBeVisible();
@@ -59,6 +60,7 @@ test('les nouvelles décisions de fuseki font une comparaison réelle KataGo et 
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   await page.getByRole('button', { name: `Travailler : ${title}`, exact: true }).click();
   const chosen = [...new Set([opening.historical, ...opening.alternatives])].sort(
     (a, b) => a - b,
@@ -89,6 +91,7 @@ test('Sensei sur mobile : les deux suites sont réellement lues par Leela Zero e
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Programme complet' }).click();
   await page.getByRole('button', { name: `Travailler : ${title}`, exact: true }).click();
   const chosen = [...new Set([opening.historical, ...opening.alternatives])].sort(
     (a, b) => a - b,
@@ -126,6 +129,7 @@ test('deux vrais kifus et le benchmark du Sensei sont lisibles depuis l’école
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrer au dojo' }).click();
   await page.getByRole('button', { name: 'Entrer dans l’école' }).click();
+  await page.getByRole('button', { name: 'Ateliers libres' }).click();
   const evidence = page.getByRole('region', { name: 'Comment le Sensei vérifie ses conseils' });
   await evidence.getByText('Benchmark public : 152 décisions professionnelles').click();
   await expect(evidence.getByText('77 coups identiques')).toBeVisible();

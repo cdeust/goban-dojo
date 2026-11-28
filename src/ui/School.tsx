@@ -376,6 +376,9 @@ export function School() {
   const [active, setActive] = useState<string | null>(
     () => useStore.getState().schoolStartExercise,
   );
+  const [section, setSection] = useState<'parcours' | 'programme' | 'ateliers' | 'sauvegarde'>(
+    'parcours',
+  );
   const [training, setTraining] = useState(false);
   const [assessing, setAssessing] = useState(() => useStore.getState().schoolStartAssessment);
   const [counting, setCounting] = useState(false);
@@ -388,6 +391,12 @@ export function School() {
   const today = practiceDay();
   const plan = coursePlan(catalog, progress, today, ALL_MODULES);
   const recommendation = plan.next;
+  const focus = ALL_MODULES.find((module) => module.id === plan.focus?.module);
+  const recommendedModule = ALL_MODULES.find((module) => module.id === recommendation?.module);
+  function selectSection(value: typeof section) {
+    setSection(value);
+    scroller.current?.scrollTo({ top: 0 });
+  }
   const selected = catalog.find((e) => e.id === active);
   const source = selected && games?.find((g) => g.id === selected.gameId);
   const activeCount = catalog.filter((ex) => schoolRecord(progress, ex.id)).length;
@@ -444,7 +453,13 @@ export function School() {
     scroller.current?.scrollTo({ top: 0 });
   }
   function next() {
-    const activity = coursePlan(catalog, progress, today, ALL_MODULES).next;
+    const activity =
+      section === 'programme' && selected
+        ? catalog.find(
+            (exercise) =>
+              exercise.module === selected.module && !schoolRecord(progress, exercise.id),
+          )
+        : coursePlan(catalog, progress, today, ALL_MODULES).next;
     if (activity) open(activity);
     else back();
   }
@@ -558,134 +573,175 @@ export function School() {
         )
       ) : (
         <div className="school-home">
-          <section className="school-welcome">
-            <p className="chapter__index">Programme du dojo · 9 niveaux</p>
-            <h2>Apprendre sur des parties réelles</h2>
-            <p>
-              {catalog.length} exercices tirés de {new Set(catalog.map((e) => e.gameId)).size}{' '}
-              parties historiques. Règles, vie et mort, tesuji, stratégie, yose et décompte. Les
-              objectifs locaux sont prouvés ; les décisions stratégiques sont comparées avec KataGo.
-            </p>
-            <p>
-              <strong>
-                {activeCount} / {catalog.length}
-              </strong>{' '}
-              exercices travaillés · <strong>{firstTry}</strong> réussis au premier essai
-            </p>
-            <progress
-              aria-label="Exercices travaillés"
-              max={catalog.length || 1}
-              value={activeCount}
-            />
-            <p>
-              Niveau conseillé : {plan.level} / 9 · {plan.due} révision(s) due(s).
-            </p>
-            {recommendation && (
-              <>
+          <nav className="school-study-nav" aria-label="Navigation de l’école">
+            {(
+              [
+                ['parcours', 'Mon parcours'],
+                ['programme', 'Programme complet'],
+                ['ateliers', 'Ateliers libres'],
+                ['sauvegarde', 'Sauvegarde'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="chip"
+                aria-current={section === id ? 'page' : undefined}
+                onClick={() => selectSection(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          {section === 'parcours' && (
+            <>
+              <section
+                className="school-welcome school-next-session"
+                aria-labelledby="school-session-title"
+              >
+                <p className="chapter__index">
+                  Étape {plan.level} sur {LEVEL_NAMES.length} · {LEVEL_NAMES[plan.level - 1]}
+                </p>
+                <h2 id="school-session-title">
+                  {plan.review
+                    ? 'Réviser avant de poursuivre'
+                    : (focus?.title ??
+                      (plan.complete ? 'Parcours terminé' : 'Préparation du parcours'))}
+                </h2>
+                {plan.review && (
+                  <p>
+                    <strong>À réviser :</strong> {recommendedModule?.title}. La séance reprend
+                    ensuite la compétence en cours.
+                  </p>
+                )}
+                {focus && plan.focus && (
+                  <>
+                    {plan.review && (
+                      <p>
+                        <strong>Compétence en cours :</strong> {focus.title}
+                      </p>
+                    )}
+                    <p>{focus.lesson}</p>
+                    <p>
+                      <strong>
+                        {plan.focus.exact} / {plan.focus.threshold}
+                      </strong>{' '}
+                      positions réussies sans aide pour passer à la compétence suivante.
+                    </p>
+                    <progress
+                      aria-label="Acquis de la compétence en cours"
+                      max={plan.focus.threshold}
+                      value={plan.focus.exact}
+                    />
+                  </>
+                )}
+                {recommendation ? (
+                  <button
+                    className="chip chip--accent"
+                    type="button"
+                    onClick={() => open(recommendation)}
+                  >
+                    Commencer ma séance
+                  </button>
+                ) : (
+                  <p>
+                    {plan.complete
+                      ? 'Utilisez les évaluations pour mesurer vos acquis sur des positions inédites.'
+                      : 'Les exercices de cette compétence ont été travaillés. Revenez au prochain rappel ou choisissez une activité dans le programme complet.'}
+                  </p>
+                )}
+                <p className="school-note">
+                  {plan.due} révision(s) due(s) · {activeCount} / {catalog.length} exercices
+                  travaillés
+                </p>
+              </section>
+              {plan.advancedReview && (
+                <section className="school-welcome" aria-labelledby="advanced-review-title">
+                  <h2 id="advanced-review-title">Révisions hors parcours</h2>
+                  <p>
+                    {plan.advancedDue} à reprendre dans les chapitres explorés en avance. Elles ne
+                    changent pas votre séance guidée.
+                  </p>
+                  <button type="button" className="chip" onClick={() => open(plan.advancedReview!)}>
+                    Reprendre une révision hors parcours
+                  </button>
+                </section>
+              )}
+              <details className="school-welcome school-roadmap">
+                <summary>Voir les 9 étapes du parcours</summary>
+                <ol>
+                  {LEVEL_NAMES.map((name, i) => (
+                    <li key={name} aria-current={i + 1 === plan.level ? 'step' : undefined}>
+                      {name}
+                      {i + 1 === plan.level ? ' · étape actuelle' : ''}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <section className="school-welcome" aria-labelledby="rank-heading">
+                <h2 id="rank-heading">Évaluer mes acquis</h2>
                 <p>
-                  Votre prochaine séance :{' '}
-                  {ALL_MODULES.find((m) => m.id === recommendation.module)?.title}
+                  Des positions inédites, sans aide. Les jalons du dojo ne sont pas des grades
+                  officiels.
+                </p>
+                <button
+                  className="chip"
+                  type="button"
+                  onClick={() => {
+                    setAssessing(true);
+                    scroller.current?.scrollTo({ top: 0 });
+                  }}
+                >
+                  Ouvrir mes évaluations
+                </button>
+              </section>
+            </>
+          )}
+          {section === 'ateliers' && (
+            <>
+              <section className="school-welcome" aria-labelledby="historical-opening-case-title">
+                <p className="chapter__index">Développer son ouverture · Étude de kifu</p>
+                <h2 id="historical-opening-case-title">Un même goban, deux plans d’ouverture</h2>
+                <p>
+                  Deux vrais kifus de 1843, mêmes pierres après six coups, mais deux décisions
+                  différentes. Rejouez les réponses et comparez le développement des structures avec
+                  le Sensei.
                 </p>
                 <button
                   className="chip chip--accent"
                   type="button"
-                  onClick={() => open(recommendation)}
+                  onClick={() => {
+                    setOpeningCase(true);
+                    scroller.current?.scrollTo({ top: 0 });
+                  }}
                 >
-                  Commencer ma séance
+                  Étudier les deux ouvertures
                 </button>
-              </>
-            )}
-            {!recommendation && (
-              <p>
-                Les rappels de ce niveau ne sont pas encore dus. Vous pouvez travailler librement
-                les chapitres ci-dessous.
-              </p>
-            )}
-            <p className="school-note">
-              Les révisions dues passent en premier ; les positions inédites travaillent les
-              compétences encore fragiles. En stratégie, une réussite signifie un coup dans la marge
-              d’incertitude de KataGo, pas une solution unique. Les niveaux du dojo ne sont pas des
-              grades kyu ou dan.
-            </p>
-          </section>
-          <section className="school-welcome" aria-labelledby="historical-opening-case-title">
-            <p className="chapter__index">Développer son ouverture · Étude de kifu</p>
-            <h2 id="historical-opening-case-title">Un même goban, deux plans d’ouverture</h2>
-            <p>
-              Deux vrais kifus de 1843, mêmes pierres après six coups, mais deux décisions
-              différentes. Rejouez les réponses et comparez le développement des structures avec le
-              Sensei.
-            </p>
-            <button
-              className="chip chip--accent"
-              type="button"
-              onClick={() => {
-                setOpeningCase(true);
-                scroller.current?.scrollTo({ top: 0 });
-              }}
-            >
-              Étudier les deux ouvertures
-            </button>
-          </section>
-          <SenseiEvidence />
-          <section className="school-welcome" aria-labelledby="rank-heading">
-            <p className="chapter__index">Évaluation · Objectifs kyū et dan</p>
-            <h2 id="rank-heading">Mes épreuves de progression</h2>
-            <p>
-              Mesurez vos acquis sur des positions réservées, sans indice ni résultat avant la fin.
-              Les jalons de préparation sont distincts des grades officiels.
-            </p>
-            <button
-              className="chip chip--accent"
-              type="button"
-              onClick={() => {
-                setAssessing(true);
-                scroller.current?.scrollTo({ top: 0 });
-              }}
-            >
-              Ouvrir mes évaluations
-            </button>
-          </section>
-          <section className="school-welcome" aria-labelledby="training-heading">
-            <p className="chapter__index">Cycle d’application · Partie complète</p>
-            <h2 id="training-heading">Jouer, analyser, recommencer</h2>
-            <p>
-              Appliquez les acquis à une véritable partie 19×19 contre Leela Zero. Reprenez votre
-              partie, analysez vos décisions avec KataGo et retrouvez les coups à travailler.
-            </p>
-            <button
-              className="chip chip--accent"
-              type="button"
-              onClick={() => {
-                setTraining(true);
-                scroller.current?.scrollTo({ top: 0 });
-              }}
-            >
-              Jouer une partie complète
-            </button>
-          </section>
-          <nav className="school-level-nav" aria-label="Accès aux niveaux du cursus">
-            {LEVEL_NAMES.map((name, i) => (
-              <button
-                type="button"
-                className="chip"
-                key={name}
-                onClick={() =>
-                  document.getElementById(`niveau-${i + 1}`)?.scrollIntoView({ block: 'start' })
-                }
-              >
-                {i + 1} · {name}
-              </button>
-            ))}
-          </nav>
-          {LEVEL_NAMES.map((name, i) => (
-            <section className="school-level" key={name} id={`niveau-${i + 1}`}>
-              <h2>
-                <span className="school-level-marker">0{i + 1}</span> {name}
-              </h2>
-              {i === 8 && (
+              </section>
+              <SenseiEvidence />
+              <section className="school-welcome" aria-labelledby="training-heading">
+                <p className="chapter__index">Cycle d’application · Partie complète</p>
+                <h2 id="training-heading">Jouer, analyser, recommencer</h2>
+                <p>
+                  Appliquez les acquis à une véritable partie 19×19 contre Leela Zero. Reprenez
+                  votre partie, analysez vos décisions avec KataGo et retrouvez les coups à
+                  travailler.
+                </p>
                 <button
                   className="chip chip--accent"
+                  type="button"
+                  onClick={() => {
+                    setTraining(true);
+                    scroller.current?.scrollTo({ top: 0 });
+                  }}
+                >
+                  Jouer une partie complète
+                </button>
+              </section>
+              <section className="school-welcome">
+                <h2>Décompte japonais</h2>
+                <button
+                  className="chip"
                   type="button"
                   onClick={() => {
                     setCounting(true);
@@ -694,127 +750,169 @@ export function School() {
                 >
                   Atelier de comptage japonais
                 </button>
-              )}
-              <div className="school-module-grid">
-                {ALL_MODULES.filter((m) => m.level === i + 1).map((m) => {
-                  const stats = moduleProgress(catalog, progress, m.id, today);
-                  const exercises = catalog.filter((e) => e.module === m.id);
-                  const selectionLabel =
-                    m.id === 'long-ladder'
-                      ? 'Choisir un problème de lecture longue'
-                      : m.id === 'life-in-two' || m.id === 'make-life'
-                        ? 'Choisir un problème de vie'
-                        : exercises.some((ex) => 'historical' in ex)
-                          ? 'Choisir une étude de partie'
-                          : undefined;
-
-                  const next =
-                    exercises.find((e) => {
-                      const r = schoolRecord(progress, e.id);
-                      return r && r.due <= today;
-                    }) ??
-                    exercises.find((e) => !schoolRecord(progress, e.id)) ??
-                    exercises[0];
-                  return (
-                    <article className="school-module" key={m.id}>
-                      <h3>{m.title}</h3>
-                      <p>{m.lesson}</p>
-                      <p>
-                        {stats.attempted} / {exercises.length} travaillés · {stats.firstTry} au
-                        premier essai · {stats.due} à réviser
-                      </p>
-                      <progress
-                        max={exercises.length || 1}
-                        value={stats.attempted}
-                        aria-label={`Progression : ${m.title}`}
-                      />
-                      {next && (
-                        <button type="button" className="chip" onClick={() => open(next)}>
-                          Travailler : {m.title}
-                        </button>
-                      )}
-                      {selectionLabel && (
-                        <details className="school-problem-list">
-                          <summary>{selectionLabel}</summary>
-                          <ol>
-                            {exercises.map((ex, index) => {
-                              const label =
-                                'historical' in ex
-                                  ? `Étude ${index + 1} · après le coup ${ex.before}`
-                                  : ex.module === 'long-ladder' ||
-                                      ex.module === 'life-in-two' ||
-                                      ex.module === 'make-life'
-                                    ? `Problème ${index + 1} · ${ex.horizon ?? (ex.module === 'life-in-two' ? 3 : 1)} demi-coups`
-                                    : undefined;
-                              if (!label) return null;
-                              const record = schoolRecord(progress, ex.id);
-                              return (
-                                <li key={ex.id}>
-                                  <button type="button" className="chip" onClick={() => open(ex)}>
-                                    {label}
-                                  </button>
-                                  <span>
-                                    {record
-                                      ? record.last === 'exact'
-                                        ? 'Résolu'
-                                        : 'À retravailler'
-                                      : 'Non travaillé'}
-                                  </span>
-                                </li>
-                              );
-                            })}
-                          </ol>
-                        </details>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-          <section className="school-backup">
-            <h2>Votre progression</h2>
-            <p>
-              {visitor
-                ? 'Mode visiteur : vos résultats ne sont pas conservés après la fermeture de cette session. Connectez-vous pour sauvegarder votre progression.'
-                : 'Votre progression de l’école est synchronisée avec votre compte. Vous pouvez aussi télécharger une copie.'}
-            </p>
-            <button type="button" className="chip" disabled={visitor} onClick={download}>
-              Exporter la progression
-            </button>
-            <label className="school-file">
-              Restaurer une sauvegarde de l’école
-              <input
-                type="file"
-                accept="application/json,.json"
-                disabled={visitor}
-                onChange={importFile}
-              />
-            </label>
-            {restore && (
-              <div role="group" aria-label="Confirmer la restauration">
+              </section>
+            </>
+          )}
+          {section === 'programme' && (
+            <>
+              <section className="school-welcome">
+                <h2>Programme complet</h2>
                 <p>
-                  Le fichier contient {restore.records.length} exercices. Remplacer votre
-                  progression actuelle de {progress.records.length} exercices ?
+                  {catalog.length} exercices tirés de {new Set(catalog.map((ex) => ex.gameId)).size}{' '}
+                  parties historiques.
                 </p>
-                <button
-                  className="chip"
-                  type="button"
-                  onClick={() => {
-                    persist(restore);
-                    setRestore(null);
-                    setMessage('Progression restaurée.');
-                  }}
-                >
-                  Remplacer la progression
-                </button>{' '}
-                <button className="chip" type="button" onClick={() => setRestore(null)}>
-                  Annuler
-                </button>
-              </div>
-            )}
-            <p role="status">{message}</p>
-          </section>
+                <p>
+                  {activeCount} / {catalog.length} travaillés · {firstTry} réussis au premier essai.
+                  Accès libre, indépendamment de votre étape guidée.
+                </p>
+              </section>
+              <nav className="school-level-nav" aria-label="Accès aux niveaux du cursus">
+                {LEVEL_NAMES.map((name, i) => (
+                  <button
+                    type="button"
+                    className="chip"
+                    key={name}
+                    onClick={() =>
+                      document.getElementById(`niveau-${i + 1}`)?.scrollIntoView({ block: 'start' })
+                    }
+                  >
+                    {i + 1} · {name}
+                  </button>
+                ))}
+              </nav>
+              {LEVEL_NAMES.map((name, i) => (
+                <section className="school-level" key={name} id={`niveau-${i + 1}`}>
+                  <h2>
+                    <span className="school-level-marker">0{i + 1}</span> {name}
+                  </h2>
+                  <div className="school-module-grid">
+                    {ALL_MODULES.filter((m) => m.level === i + 1).map((m) => {
+                      const stats = moduleProgress(catalog, progress, m.id, today);
+                      const exercises = catalog.filter((e) => e.module === m.id);
+                      const selectionLabel =
+                        m.id === 'long-ladder'
+                          ? 'Choisir un problème de lecture longue'
+                          : m.id === 'life-in-two' || m.id === 'make-life'
+                            ? 'Choisir un problème de vie'
+                            : exercises.some((ex) => 'historical' in ex)
+                              ? 'Choisir une étude de partie'
+                              : undefined;
+
+                      const next =
+                        exercises.find((e) => {
+                          const r = schoolRecord(progress, e.id);
+                          return r && r.due <= today;
+                        }) ??
+                        exercises.find((e) => !schoolRecord(progress, e.id)) ??
+                        exercises[0];
+                      return (
+                        <article className="school-module" key={m.id}>
+                          <h3>{m.title}</h3>
+                          <p>{m.lesson}</p>
+                          <p>
+                            {stats.attempted} / {exercises.length} travaillés · {stats.firstTry} au
+                            premier essai · {stats.due} à réviser
+                          </p>
+                          <progress
+                            max={exercises.length || 1}
+                            value={stats.attempted}
+                            aria-label={`Progression : ${m.title}`}
+                          />
+                          {next && (
+                            <button type="button" className="chip" onClick={() => open(next)}>
+                              Travailler : {m.title}
+                            </button>
+                          )}
+                          {selectionLabel && (
+                            <details className="school-problem-list">
+                              <summary>{selectionLabel}</summary>
+                              <ol>
+                                {exercises.map((ex, index) => {
+                                  const label =
+                                    'historical' in ex
+                                      ? `Étude ${index + 1} · après le coup ${ex.before}`
+                                      : ex.module === 'long-ladder' ||
+                                          ex.module === 'life-in-two' ||
+                                          ex.module === 'make-life'
+                                        ? `Problème ${index + 1} · ${ex.horizon ?? (ex.module === 'life-in-two' ? 3 : 1)} demi-coups`
+                                        : undefined;
+                                  if (!label) return null;
+                                  const record = schoolRecord(progress, ex.id);
+                                  return (
+                                    <li key={ex.id}>
+                                      <button
+                                        type="button"
+                                        className="chip"
+                                        onClick={() => open(ex)}
+                                      >
+                                        {label}
+                                      </button>
+                                      <span>
+                                        {record
+                                          ? record.last === 'exact'
+                                            ? 'Résolu'
+                                            : 'À retravailler'
+                                          : 'Non travaillé'}
+                                      </span>
+                                    </li>
+                                  );
+                                })}
+                              </ol>
+                            </details>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </>
+          )}
+          {section === 'sauvegarde' && (
+            <section className="school-backup">
+              <h2>Votre progression</h2>
+              <p>
+                {visitor
+                  ? 'Mode visiteur : vos résultats ne sont pas conservés après la fermeture de cette session. Connectez-vous pour sauvegarder votre progression.'
+                  : 'Votre progression de l’école est synchronisée avec votre compte. Vous pouvez aussi télécharger une copie.'}
+              </p>
+              <button type="button" className="chip" disabled={visitor} onClick={download}>
+                Exporter la progression
+              </button>
+              <label className="school-file">
+                Restaurer une sauvegarde de l’école
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  disabled={visitor}
+                  onChange={importFile}
+                />
+              </label>
+              {restore && (
+                <div role="group" aria-label="Confirmer la restauration">
+                  <p>
+                    Le fichier contient {restore.records.length} exercices. Remplacer votre
+                    progression actuelle de {progress.records.length} exercices ?
+                  </p>
+                  <button
+                    className="chip"
+                    type="button"
+                    onClick={() => {
+                      persist(restore);
+                      setRestore(null);
+                      setMessage('Progression restaurée.');
+                    }}
+                  >
+                    Remplacer la progression
+                  </button>{' '}
+                  <button className="chip" type="button" onClick={() => setRestore(null)}>
+                    Annuler
+                  </button>
+                </div>
+              )}
+              <p role="status">{message}</p>
+            </section>
+          )}
         </div>
       )}
       {!saved && (
