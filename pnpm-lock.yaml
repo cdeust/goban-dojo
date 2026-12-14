@@ -12,8 +12,8 @@ importers:
         specifier: 0.21.0
         version: 0.21.0
       '@fontsource/shippori-mincho':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.1
+        version: 5.3.1
       '@pixiv/three-vrm':
         specifier: 3.5.5
         version: 3.5.5(three@0.187.0)
@@ -218,8 +218,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/shippori-mincho@5.3.0':
-    resolution: {integrity: sha512-S41kRxQuubAaYss+LeXu0IOc02RQwsPaJbR1cWZx4VV15hXaYZViH3WAve9HpDVFqKYd/BVk86Bg7lp9ytV3KQ==}
+  '@fontsource/shippori-mincho@5.3.1':
+    resolution: {integrity: sha512-DaXHjE31B2TG8iuP7iW/RxwpzAa2pcPOQ6VHJDGkRIETO3gw5aLOHycL2Va1Kdft9t5TUyeBQqdrnjQK/57Ebw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1873,7 +1873,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/shippori-mincho@5.3.0': {}
+  '@fontsource/shippori-mincho@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
